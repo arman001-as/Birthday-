@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All-in-One Calculator</title>
+    <style>
+        /* ===== CSS RESET & GLOBAL STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+            min-height: 100vh;
+            padding: 10px;
+            padding-top: 80px;
+            color: #2c3e50;
+            overflow-x: hidden;
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        /* ===== HAMBURGER MENU BUTTON ===== */
+        .menu-toggle {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1000;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            font-size: 1.3rem;
+            line-height: 1;
+            touch-action: manipulation;
+        }
+
+        .menu-toggle:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== MAIN LAYOUT ===== */
+        .main-layout {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        /* ===== SIDEBAR NAVIGATION ===== */
+        .sidebar {
+            background: white;
+            border-radius: 0 15px 15px 0;
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.2);
+            padding: 20px 15px;
+            width: 75%;
+            max-width: 280px;
+            height: 100vh;
+            overflow-y: auto;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 999;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.show {
+            transform: translateX(0);
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(2px);
+        }
+
+        .sidebar-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .nav-btn {
+            width: 100%;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #495057;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn::before {
+            content: '○';
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .nav-btn.active::before {
+            content: '●';
+        }
+
+        /* ===== CONTENT AREA ===== */
+        .content {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            padding: 20px 15px;
+            width: 100%;
+        }
+
+        .calculator-section {
+            display: none;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        .calculator-section.active {
+            display: block;
+        }
+
+        .calculator-section h2 {
+            font-size: 1.5rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        /* ===== FORM ELEMENTS ===== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+        }
+
+        /* ===== RESULT BOX ===== */
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        .result-box h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .result-item {
+            padding: 10px 0;
+            font-size: 1rem;
+            color: #495057;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-item strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .result-value {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* ===== STANDARD CALCULATOR ===== */
+        .calc-display {
+            width: 100%;
+            padding: 18px 15px;
+            font-size: 1.8rem;
+            text-align: right;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-family: 'Courier New', monospace;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            min-height: 60px;
+            word-break: break-all;
+        }
+
+        .calc-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .calc-btn {
+            padding: 18px 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #f8f9fa;
+            color: #2c3e50;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            touch-action: manipulation;
+            min-height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .calc-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+        }
+
+        .calc-btn.operator {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .calc-btn.equals {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            grid-column: span 2;
+        }
+
+        .calc-btn.clear {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+
+        .calc-btn.delete {
+            background: linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%);
+            color: white;
+        }
+
+        /* ===== BMI RESULT CATEGORIES ===== */
+        .bmi-category {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-top: 15px;
+        }
+
+        .bmi-underweight {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .bmi-normal {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .bmi-overweight {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .bmi-obese {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (min-width: 600px) {
+            body {
+                padding: 20px;
+                padding-top: 100px;
+            }
+
+            .container {
+                max-width: 800px;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .content {
+                padding: 30px;
+            }
+
+            .calc-display {
+                font-size: 2.2rem;
+                padding: 22px 20px;
+            }
+
+            .calc-btn {
+                padding: 22px 15px;
+                font-size: 1.4rem;
+                min-height: 65px;
+            }
+        }
+
+        @media (min-width: 900px) {
+            .container {
+                max-width: 900px;
+            }
+
+            .calc-btn {
+                padding: 24px 18px;
+                font-size: 1.5rem;
+                min-height: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HAMBURGER MENU BUTTON -->
+    <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+
+    <!-- OVERLAY -->
+    <div class="sidebar-overlay" onclick="toggleMenu()"></div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <button class="nav-btn" onclick="showCalculator('age')">Age Calculator</button>
+        <button class="nav-btn active" onclick="showCalculator('standard')">Standard Calculator</button>
+        <button class="nav-btn" onclick="showCalculator('bmi')">BMI Calculator</button>
+        <button class="nav-btn" onclick="showCalculator('percentage')">Percentage</button>
+        <button class="nav-btn" onclick="showCalculator('loan')">Loan / EMI</button>
+        <button class="nav-btn" onclick="showCalculator('unit')">Unit Converter</button>
+    </aside>
+
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1> All-in-One Calculator</h1>
+            <p>Your complete calculation toolkit in one place</p>
+        </div>
+
+        <!-- MAIN LAYOUT -->
+        <div class="main-layout">
+            <!-- CONTENT AREA -->
+            <main class="content">
+                <!-- AGE CALCULATOR -->
+                <section id="age" class="calculator-section">
+                    <h2>🗓 Age Calculator</h2>
+                    <div class="form-group">
+                        <label for="birthdate">Birth Date:</label>
+                        <input type="date" id="birthdate" />
+                    </div>
+                    <div class="form-group">
+                        <label for="comparedate">Compare To (Optional - defaults to today):</label>
+                        <input type="date" id="comparedate" />
+                    </div>
+                    <button class="btn" onclick="calculateAge()">Calculate Age</button>
+                    
+                    <div class="result-box" id="ageResult">
+                        <h3>Your Age:</h3>
+                        <div id="ageOutput"></div>
+                    </div>
+                </section>
+
+                <!-- <a href="https://imgbb.com/"><img src="https://i.ibb.co/bMJSPBm8/Whats-App-Image-2025-11-06-at-18-19-26-f16a0530.jpg" alt="Whats-App-Image-2025-11-06-at-18-19-26-f16a0530" border="0"></a>" alt="icon" style="height:20px; width:auto; vertical-align:middle; margin-right:6px;"> STANDARD CALCULATOR -->
+                <section id="standard" class="calculator-section active">
+                    <h2> Standard Calculator</h2>
+                    <input type="text" class="calc-display" id="calcDisplay" readonly value="0" />
+                    <div class="calc-buttons">
+                        <button class="calc-btn clear" onclick="calcClear()">C</button>
+                        <button class="calc-btn delete" onclick="calcDelete()">DEL</button>
+                        <button class="calc-btn" onclick="calcAppend('(')">(</button>
+                        <button class="calc-btn" onclick="calcAppend(')')">)</button>
+                        
+                        <button class="calc-btn" onclick="calcAppend('7')">7</button>
+                        <button class="calc-btn" onclick="calcAppend('8')">8</button>
+                        <button class="calc-btn" onclick="calcAppend('9')">9</button>
+                        <button class="calc-btn operator" onclick="calcAppend('/')">÷</button>
+                        
+                        <button class="calc-btn" onclick="calcAppend('4')">4</button>
+                        <button class="calc-btn" onclick="calcAppend('5')">5</button>
+                        <button class="calc-btn" onclick="calcAppend('6')">6</button>
+                        <button class="calc-btn operator" onclick="calcAppend('*')">×</button>
+                        
+                        <button class="calc-btn" onclick="calcAppend('1')">1</button>
+                        <button class="calc-btn" onclick="calcAppend('2')">2</button>
+                        <button class="calc-btn" onclick="calcAppend('3')">3</button>
+                        <button class="calc-btn operator" onclick="calcAppend('-')">−</button>
+                        
+                        <button class="calc-btn" onclick="calcAppend('0')">0</button>
+                        <button class="calc-btn" onclick="calcAppend('.')">.</button>
+                        <button class="calc-btn operator" onclick="calcAppend('%')">%</button>
+                        <button class="calc-btn operator" onclick="calcAppend('+')">+</button>
+                        
+                        <button class="calc-btn equals" onclick="calcEquals()">=</button>
+                    </div>
+                </section>
+
+                <!-- BMI CALCULATOR -->
+                <section id="bmi" class="calculator-section">
+                    <h2>⚖️ BMI Calculator</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="weight">Weight (kg):</label>
+                            <input type="number" id="weight" placeholder="e.g., 70" step="0.1" />
+                        </div>
+                        <div class="form-group">
+                            <label for="height">Height (cm):</label>
+                            <input type="number" id="height" placeholder="e.g., 175" step="0.1" />
+                        </div>
+                    </div>
+                    <button class="btn" onclick="calculateBMI()">Calculate BMI</button>
+                    
+                    <div class="result-box" id="bmiResult">
+                        <h3>Your BMI Result:</h3>
+                        <div id="bmiOutput"></div>
+                    </div>
+                </section>
+
+                <!-- PERCENTAGE CALCULATOR -->
+                <section id="percentage" class="calculator-section">
+                    <h2>📊 Percentage / Discount Calculator</h2>
+                    
+                    <h3 style="margin-top: 20px; font-size: 1.2rem; color: #495057;">Option 1: Find X% of a Value</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="percent1">Percentage (%):</label>
+                            <input type="number" id="percent1" placeholder="e.g., 20" step="0.01" />
+                        </div>
+                        <div class="form-group">
+                            <label for="value1">Of Value:</label>
+                            <input type="number" id="value1" placeholder="e.g., 500" step="0.01" />
+                        </div>
+                    </div>
+                    <button class="btn" onclick="calculatePercentage()">Calculate</button>
+                    
+                    <div class="result-box" id="percentResult">
+                        <h3>Result:</h3>
+                        <div id="percentOutput"></div>
+                    </div>
+
+                    <h3 style="margin-top: 30px; font-size: 1.2rem; color: #495057;">Option 2: Discount Calculator</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="originalPrice">Original Price:</label>
+                            <input type="number" id="originalPrice" placeholder="e.g., 1000" step="0.01" />
+                        </div>
+                        <div class="form-group">
+                            <label for="discount">Discount (%):</label>
+                            <input type="number" id="discount" placeholder="e.g., 15" step="0.01" />
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="calculateDiscount()">Calculate Discount</button>
+                    
+                    <div class="result-box" id="discountResult">
+                        <h3>Discount Result:</h3>
+                        <div id="discountOutput"></div>
+                    </div>
+                </section>
+
+                <!-- LOAN/EMI CALCULATOR -->
+                <section id="loan" class="calculator-section">
+                    <h2>💰 Loan / EMI Calculator</h2>
+                    <div class="form-group">
+                        <label for="principal">Loan Amount (Principal):</label>
+                        <input type="number" id="principal" placeholder="e.g., 500000" step="1000" />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="interest">Annual Interest Rate (%):</label>
+                            <input type="number" id="interest" placeholder="e.g., 8.5" step="0.01" />
+                        </div>
+                        <div class="form-group">
+                            <label for="tenure">Tenure:</label>
+                            <input type="number" id="tenure" placeholder="e.g., 5" step="0.5" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="tenureType">Tenure Type:</label>
+                        <select id="tenureType">
+                            <option value="years">Years</option>
+                            <option value="months">Months</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="calculateEMI()">Calculate EMI</button>
+                    
+                    <div class="result-box" id="emiResult">
+                        <h3>EMI Details:</h3>
+                        <div id="emiOutput"></div>
+                    </div>
+                </section>
+
+                <!-- UNIT CONVERTER -->
+                <section id="unit" class="calculator-section">
+                    <h2>🔄 Unit Converter</h2>
+                    <div class="form-group">
+                        <label for="unitCategory">Category:</label>
+                        <select id="unitCategory" onchange="updateUnitOptions()">
+                            <option value="length">Length</option>
+                            <option value="weight">Weight</option>
+                            <option value="temperature">Temperature</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="unitValue">Value:</label>
+                        <input type="number" id="unitValue" placeholder="Enter value" step="0.01" />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fromUnit">From:</label>
+                            <select id="fromUnit"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="toUnit">To:</label>
+                            <select id="toUnit"></select>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="convertUnit()">Convert</button>
+                    
+                    <div class="result-box" id="unitResult">
+                        <h3>Conversion Result:</h3>
+                        <div id="unitOutput"></div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // ===== MENU TOGGLE FUNCTION =====
+        function toggleMenu() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            
+            sidebar.classList.toggle('show');
+            overlay.classList.toggle('show');
+        }
+
+        // ===== NAVIGATION FUNCTION =====
+        function showCalculator(calculatorId) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.calculator-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected section
+            document.getElementById(calculatorId).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+            
+            // Close menu after selecting (on mobile)
+            toggleMenu();
+        }
+
+        // ===== AGE CALCULATOR =====
+        function calculateAge() {
+            const birthdate = document.getElementById('birthdate').value;
+            const comparedate = document.getElementById('comparedate').value;
+            
+            if (!birthdate) {
+                alert('Please enter your birth date');
+                return;
+            }
+            
+            const birth = new Date(birthdate);
+            const compare = comparedate ? new Date(comparedate) : new Date();
+            
+            // Validate dates
+            if (birth > compare) {
+                alert('Birth date cannot be in the future!');
+                return;
+            }
+            
+            // Calculate age
+            let years = compare.getFullYear() - birth.getFullYear();
+            let months = compare.getMonth() - birth.getMonth();
+            let days = compare.getDate() - birth.getDate();
+            
+            // Adjust for negative days
+            if (days < 0) {
+                months--;
+                const prevMonth = new Date(compare.getFullYear(), compare.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+            
+            // Adjust for negative months
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            
+            // Calculate total days
+            const oneDay = 24 * 60 * 60 * 1000;
+            const totalDays = Math.floor((compare - birth) / oneDay);
+            
+            // Display results
+            const output = `
+                <div class="result-item"><strong>Age:</strong> <span class="result-value">${years} years, ${months} months, ${days} days</span></div>
+                <div class="result-item"><strong>Total Days:</strong> <span class="result-value">${totalDays.toLocaleString()} days</span></div>
+                <div class="result-item"><strong>Total Months:</strong> <span class="result-value">${(years * 12 + months).toLocaleString()} months</span></div>
+                <div class="result-item"><strong>Total Weeks:</strong> <span class="result-value">${Math.floor(totalDays / 7).toLocaleString()} weeks</span></div>
+            `;
+            
+            document.getElementById('ageOutput').innerHTML = output;
+            document.getElementById('ageResult').classList.add('show');
+        }
+
+        // ===== STANDARD CALCULATOR =====
+        let calcCurrentValue = '0';
+        
+        function calcAppend(value) {
+            const display = document.getElementById('calcDisplay');
+            if (calcCurrentValue === '0' && value !== '.') {
+                calcCurrentValue = value;
+            } else {
+                calcCurrentValue += value;
+            }
+            display.value = calcCurrentValue;
+        }
+        
+        function calcClear() {
+            calcCurrentValue = '0';
+            document.getElementById('calcDisplay').value = calcCurrentValue;
+        }
+        
+        function calcDelete() {
+            const display = document.getElementById('calcDisplay');
+            if (calcCurrentValue.length > 1) {
+                calcCurrentValue = calcCurrentValue.slice(0, -1);
+            } else {
+                calcCurrentValue = '0';
+            }
+            display.value = calcCurrentValue;
+        }
+        
+        function calcEquals() {
+            const display = document.getElementById('calcDisplay');
+            try {
+                // Replace visual operators with JS operators
+                let expression = calcCurrentValue
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/−/g, '-');
+                
+                // Validate expression
+                if (/[+\-*/]{2,}/.test(expression)) {
+                    throw new Error('Invalid expression');
+                }
+                
+                // Calculate result
+                const result = eval(expression);
+                
+                // Check for invalid results
+                if (!isFinite(result)) {
+                    throw new Error('Math error');
+                }
+                
+                calcCurrentValue = result.toString();
+                display.value = calcCurrentValue;
+            } catch (error) {
+                display.value = 'Error';
+                calcCurrentValue = '0';
+            }
+        }
+        
+        // Keyboard support for calculator
+        document.addEventListener('keydown', function(e) {
+            const activeSection = document.querySelector('.calculator-section.active');
+            if (activeSection && activeSection.id === 'standard') {
+                if (e.key >= '0' && e.key <= '9' || e.key === '.') {
+                    calcAppend(e.key);
+                } else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+                    calcAppend(e.key);
+                } else if (e.key === 'Enter' || e.key === '=') {
+                    e.preventDefault();
+                    calcEquals();
+                } else if (e.key === 'Escape' || e.key === 'c' || e.key === 'C') {
+                    calcClear();
+                } else if (e.key === '(' || e.key === ')') {
+                    calcAppend(e.key);
+                } else if (e.key === '%') {
+                    calcAppend('%');
+                } else if (e.key === 'Backspace') {
+                    e.preventDefault();
+                    if (calcCurrentValue.length > 1) {
+                        calcCurrentValue = calcCurrentValue.slice(0, -1);
+                    } else {
+                        calcCurrentValue = '0';
+                    }
+                    document.getElementById('calcDisplay').value = calcCurrentValue;
+                }
+            }
+        });
+
+        // ===== BMI CALCULATOR =====
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            
+            if (!weight || !height || weight <= 0 || height <= 0) {
+                alert('Please enter valid weight and height values');
+                return;
+            }
+            
+            // BMI formula: weight (kg) / (height (m))^2
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+            
+            // Determine category
+            let category, categoryClass;
+            if (bmi < 18.5) {
+                category = 'Underweight';
+                categoryClass = 'bmi-underweight';
+            } else if (bmi >= 18.5 && bmi < 25) {
+                category = 'Normal Weight';
+                categoryClass = 'bmi-normal';
+            } else if (bmi >= 25 && bmi < 30) {
+                category = 'Overweight';
+                categoryClass = 'bmi-overweight';
+            } else {
+                category = 'Obese';
+                categoryClass = 'bmi-obese';
+            }
+            
+            // Display results
+            const output = `
+                <div class="result-item"><strong>Your BMI:</strong> <span class="result-value">${bmi.toFixed(2)}</span></div>
+                <div class="bmi-category ${categoryClass}">${category}</div>
+                <div class="result-item" style="margin-top: 15px; font-size: 0.9rem; color: #6c757d;">
+                    <strong>BMI Categories:</strong><br>
+                    • Underweight: &lt; 18.5<br>
+                    • Normal Weight: 18.5 - 24.9<br>
+                    • Overweight: 25 - 29.9<br>
+                    • Obese: ≥ 30
+                </div>
+            `;
+            
+            document.getElementById('bmiOutput').innerHTML = output;
+            document.getElementById('bmiResult').classList.add('show');
+        }
+
+        // ===== PERCENTAGE CALCULATOR =====
+        function calculatePercentage() {
+            const percent = parseFloat(document.getElementById('percent1').value);
+            const value = parseFloat(document.getElementById('value1').value);
+            
+            if (!percent || !value) {
+                alert('Please enter both percentage and value');
+                return;
+            }
+            
+            const result = (percent / 100) * value;
+            
+            const output = `
+                <div class="result-item"><strong>${percent}% of ${value} is:</strong> <span class="result-value">${result.toFixed(2)}</span></div>
+            `;
+            
+            document.getElementById('percentOutput').innerHTML = output;
+            document.getElementById('percentResult').classList.add('show');
+        }
+        
+        function calculateDiscount() {
+            const originalPrice = parseFloat(document.getElementById('originalPrice').value);
+            const discount = parseFloat(document.getElementById('discount').value);
+            
+            if (!originalPrice || !discount) {
+                alert('Please enter both original price and discount percentage');
+                return;
+            }
+            
+            const discountAmount = (discount / 100) * originalPrice;
+            const finalPrice = originalPrice - discountAmount;
+            const savings = discountAmount;
+            
+            const output = `
+                <div class="result-item"><strong>Original Price:</strong> <span class="result-value">${originalPrice.toFixed(2)}</span></div>
+                <div class="result-item"><strong>Discount (${discount}%):</strong> <span class="result-value">-${discountAmount.toFixed(2)}</span></div>
+                <div class="result-item"><strong>Final Price:</strong> <span class="result-value" style="font-size: 1.3rem;">${finalPrice.toFixed(2)}</span></div>
+                <div class="result-item"><strong>You Save:</strong> <span class="result-value" style="color: #28a745;">${savings.toFixed(2)}</span></div>
+            `;
+            
+            document.getElementById('discountOutput').innerHTML = output;
+            document.getElementById('discountResult').classList.add('show');
+        }
+
+        // ===== LOAN/EMI CALCULATOR =====
+        function calculateEMI() {
+            const principal = parseFloat(document.getElementById('principal').value);
+            const annualInterest = parseFloat(document.getElementById('interest').value);
+            const tenure = parseFloat(document.getElementById('tenure').value);
+            const tenureType = document.getElementById('tenureType').value;
+            
+            if (!principal || !annualInterest || !tenure) {
+                alert('Please enter all loan details');
+                return;
+            }
+            
+            // Convert tenure to months
+            const tenureInMonths = tenureType === 'years' ? tenure * 12 : tenure;
+            
+            // Calculate monthly interest rate
+            const monthlyInterest = annualInterest / 12 / 100;
+            
+            // EMI Formula: P × r × (1 + r)^n / ((1 + r)^n - 1)
+            const emi = principal * monthlyInterest * Math.pow(1 + monthlyInterest, tenureInMonths) / 
+                        (Math.pow(1 + monthlyInterest, tenureInMonths) - 1);
+            
+            const totalPayment = emi * tenureInMonths;
+            const totalInterest = totalPayment - principal;
+            
+            const output = `
+                <div class="result-item"><strong>Monthly EMI:</strong> <span class="result-value" style="font-size: 1.4rem;">₹${emi.toFixed(2)}</span></div>
+                <div class="result-item"><strong>Principal Amount:</strong> <span class="result-value">₹${principal.toLocaleString()}</span></div>
+                <div class="result-item"><strong>Total Interest:</strong> <span class="result-value">₹${totalInterest.toFixed(2)}</span></div>
+                <div class="result-item"><strong>Total Payment:</strong> <span class="result-value">₹${totalPayment.toFixed(2)}</span></div>
+                <div class="result-item"><strong>Loan Tenure:</strong> <span class="result-value">${tenureInMonths} months (${(tenureInMonths / 12).toFixed(1)} years)</span></div>
+            `;
+            
+            document.getElementById('emiOutput').innerHTML = output;
+            document.getElementById('emiResult').classList.add('show');
+        }
+
+        // ===== UNIT CONVERTER =====
+        const unitData = {
+            length: {
+                m: 1,
+                cm: 100,
+                mm: 1000,
+                km: 0.001,
+                inch: 39.3701,
+                ft: 3.28084
+            },
+            weight: {
+                kg: 1,
+                g: 1000,
+                mg: 1000000,
+                lb: 2.20462,
+                oz: 35.274
+            },
+            temperature: {
+                C: 'celsius',
+                F: 'fahrenheit',
+                K: 'kelvin'
+            }
+        };
+        
+        function updateUnitOptions() {
+            const category = document.getElementById('unitCategory').value;
+            const fromUnit = document.getElementById('fromUnit');
+            const toUnit = document.getElementById('toUnit');
+            
+            // Clear existing options
+            fromUnit.innerHTML = '';
+            toUnit.innerHTML = '';
+            
+            // Add new options based on category
+            const units = Object.keys(unitData[category]);
+            units.forEach(unit => {
+                fromUnit.innerHTML += `<option value="${unit}">${unit}</option>`;
+                toUnit.innerHTML += `<option value="${unit}">${unit}</option>`;
+            });
+            
+            // Set different default for toUnit
+            if (units.length > 1) {
+                toUnit.selectedIndex = 1;
+            }
+        }
+        
+        function convertUnit() {
+            const category = document.getElementById('unitCategory').value;
+            const value = parseFloat(document.getElementById('unitValue').value);
+            const fromUnit = document.getElementById('fromUnit').value;
+            const toUnit = document.getElementById('toUnit').value;
+            
+            if (!value && value !== 0) {
+                alert('Please enter a value to convert');
+                return;
+            }
+            
+            let result;
+            
+            if (category === 'temperature') {
+                result = convertTemperature(value, fromUnit, toUnit);
+            } else {
+                // Convert to base unit first, then to target unit
+                const baseValue = value / unitData[category][fromUnit];
+                result = baseValue * unitData[category][toUnit];
+            }
+            
+            const output = `
+                <div class="result-item">
+                    <strong>${value} ${fromUnit} =</strong> 
+                    <span class="result-value" style="font-size: 1.5rem;">${result.toFixed(4)} ${toUnit}</span>
+                </div>
+            `;
+            
+            document.getElementById('unitOutput').innerHTML = output;
+            document.getElementById('unitResult').classList.add('show');
+        }
+        
+        function convertTemperature(value, from, to) {
+            // Convert to Celsius first
+            let celsius;
+            if (from === 'C') {
+                celsius = value;
+            } else if (from === 'F') {
+                celsius = (value - 32) * 5 / 9;
+            } else if (from === 'K') {
+                celsius = value - 273.15;
+            }
+            
+            // Convert from Celsius to target unit
+            if (to === 'C') {
+                return celsius;
+            } else if (to === 'F') {
+                return celsius * 9 / 5 + 32;
+            } else if (to === 'K') {
+                return celsius + 273.15;
+            }
+        }
+        
+        // Initialize unit converter options on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            updateUnitOptions();
+        });
+    </script>
+</body>
+</html>
